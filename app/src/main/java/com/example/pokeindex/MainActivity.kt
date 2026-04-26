@@ -12,6 +12,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
+import java.io.IOException
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,9 +27,18 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 resultText.text = "Loading..."
                 mainBtn.isEnabled = false
-                sleep()
+                val apiService = (application as PokeIndexApplication).serviceLocator.apiService
+                val result = try {
+                    apiService.getPokemons()
+                } catch (e: HttpException) {
+                    null
+                } catch (e: IOException){
+                    null
+                } catch (e: Exception) {
+                    null
+                }
                 mainBtn.isEnabled = true
-                resultText.text = "Loaded"
+                resultText.text = result?.toString()
             }
         }
     }
